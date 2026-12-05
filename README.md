@@ -1,42 +1,97 @@
-Cybersecurity Home Lab
-This repository documents my cybersecurity learning journey using Kali Linux, VirtualBox, and various security tools.
+# 🛡️ Cybersecurity Home Lab
 
-Skills Being Developed
-Linux Administration
-Networking
-Nmap
-Wireshark
-VirtualBox
-Documentation
-Cybersecurity Fundamentals
-Lab 01 - Network Discovery with Nmap
-Objective
-Learn how to perform host discovery using Nmap and understand VirtualBox networking.
+A hands-on security lab I built from scratch in VirtualBox to practice the full picture: **offense, defense, and the networking underneath both.** Each lab below is a self-contained writeup that explains not just *what* I ran, but *why* I ran it and *what it told me* — the way I'd document real work.
 
-Environment
-Host OS: Windows 11
-Hypervisor: VirtualBox
-Guest OS: Kali Linux
-Tool Used: Nmap 7.99
-Commands Used
-ip addr
-nmap -sn 10.0.2.0/24
-Findings
-Active hosts discovered:
+> **Who I am:** an aspiring security analyst building practical, documented skills across red and blue team work. Everything here was performed on systems I own, in isolated lab networks. Full write-ups, real evidence, and remediation — not just screenshots.
 
-10.0.2.2 (VirtualBox Gateway)
-10.0.2.3 (VirtualBox DNS Service)
-10.0.2.15 (Kali Linux VM)
-What I Learned
-How to identify a Linux system's IP address
-How Nmap performs host discovery
-How NAT networking works in VirtualBox
-How to interpret scan results
-Basic network enumeration concepts
-Future Improvements
-Build an Ubuntu target VM
-Configure bridged networking
-Learn Wireshark packet analysis
-Perform service enumeration with Nmap
+---
 
-Troubleshooting: Initially Kali Linux was configured using VirtualBox NAT, which isolated the Virtual Machine from my home network. To provide full network visibility, I upgraded VirtualBox, repaired the networking components, and configured a Bridged Adapter using my Intel Wi-Fi adapter. After bridging, Kali received the IP address 192.168.12.106 from my home router. 
+## ⭐ Featured Project — Metasploitable 2 Penetration Test
+
+**[→ Read the full penetration test](labs/05-metasploitable2-pentest.md)** · **[📄 Formal PDF report](reports/Metasploitable2_PenTest_Report.pdf)**
+
+A complete, methodology-driven pentest against a deliberately vulnerable Linux target in an isolated network. I enumerated 30 open ports, exploited **two critical ([CVSS 9.8](labs/05-metasploitable2-pentest.md)) supply-chain backdoors** to gain **two independent unauthenticated root sessions**, verified the access, captured the scan traffic in Wireshark, mapped everything to **MITRE ATT&CK**, and delivered a professional report with severity ratings and remediation.
+
+| Finding | Service | CVE | Severity | Result |
+|---|---|---|---|---|
+| vsftpd 2.3.4 backdoor | FTP (21) | [CVE-2011-2523](https://nvd.nist.gov/vuln/detail/CVE-2011-2523) | 🔴 Critical (9.8) | Root session |
+| UnrealIRCd 3.2.8.1 backdoor | IRC (6667) | [CVE-2010-2075](https://nvd.nist.gov/vuln/detail/CVE-2010-2075) | 🔴 Critical (9.8) | Root session |
+
+---
+
+## 📚 All Labs
+
+| # | Lab | Focus | Key skills |
+|---|---|---|---|
+| 01 | [Lab Networking & Host Discovery](labs/01-lab-networking-and-discovery.md) | 🌐 Networking | VirtualBox NAT vs. bridged · Nmap host & service discovery · troubleshooting |
+| 02 | [Network Recovery After a VM Crash](labs/02-network-recovery-after-vm-crash.md) | 🔧 Troubleshooting | DHCP failure diagnosis · `nmcli`/`ip` · static IP recovery · root-cause analysis |
+| 03 | [SSH Deployment & Auth Log Investigation](labs/03-ssh-deployment-and-auth-investigation.md) | 🔵 Blue team | OpenSSH · `journalctl` log analysis · reconstructing login activity |
+| 04 | [Cowrie SSH Honeypot Deployment](labs/04-cowrie-honeypot-deployment.md) | 🍯 Deception | Honeypot deployment · Python venvs · service troubleshooting |
+| 05 | [⭐ Metasploitable 2 Penetration Test](labs/05-metasploitable2-pentest.md) | 🔴 Red team | Nmap · Metasploit · Wireshark · exploitation · reporting |
+
+---
+
+## 🧰 Skills & Tools
+
+**Offensive:** Nmap (host discovery, service/version detection, full-port scans) · Metasploit Framework · exploitation of known CVEs · reconnaissance methodology (PTES)
+
+**Defensive:** Log analysis (`journalctl`, sshd logs) · authentication-event investigation · honeypot deployment (Cowrie) · MITRE ATT&CK mapping · incident-style reporting
+
+**Networking:** VirtualBox networking modes (NAT / bridged / host-only) · DHCP & static addressing · `ip` / `nmcli` · packet analysis in Wireshark · network troubleshooting
+
+**Platforms & tooling:** Kali Linux · Ubuntu Server · Windows 11 · Oracle VirtualBox · Git · Python virtual environments · Linux administration (`systemctl`, user management)
+
+---
+
+## 🗺️ Lab Environment
+
+```mermaid
+flowchart TB
+    subgraph HOST["💻 Windows 11 Host — Oracle VirtualBox"]
+        subgraph ISO["Isolated Host-Only Net (192.168.56.0/24)"]
+            KALI1["🐉 Kali — attacker"]
+            META["🎯 Metasploitable 2 — target"]
+        end
+        subgraph LAN["Home LAN / Bridged (192.168.12.0/24)"]
+            KALI2["🐉 Kali — recon & client"]
+            UBU["🐧 Ubuntu — SSH server"]
+            COW["🍯 Ubuntu — Cowrie honeypot"]
+        end
+    end
+    KALI1 --> META
+    KALI2 --> UBU
+    KALI2 --> COW
+```
+
+I deliberately use different network modes for different jobs: a fully **isolated host-only network** for offensive testing against vulnerable targets, and a **bridged LAN** for blue-team labs where I want realistic traffic and discovery.
+
+---
+
+## 🧭 How I approach each lab
+
+Every writeup follows the same structure, because consistency is part of doing this professionally:
+
+1. **Objective** — what I set out to do and why it matters
+2. **Walkthrough** — each command explained: *what it does · why I used it · what it showed me*
+3. **Problems & fixes** — the real troubleshooting, not a sanitized happy path
+4. **MITRE ATT&CK mapping** — framing the activity the way a SOC would
+5. **What I learned & next steps** — honest takeaways and where I'd go further
+
+A [lab template](templates/lab-template.md) captures this structure for future work.
+
+---
+
+## 📂 Repository Structure
+
+```
+Cybersecurity-Home-Lab/
+├── README.md                ← you are here
+├── labs/                    ← one write-up per project
+├── assets/                  ← screenshots & evidence, grouped by lab
+├── reports/                 ← formal deliverables (Metasploitable 2 PDF + Word)
+└── templates/               ← reusable lab template
+```
+
+---
+
+<sub>All testing was performed in isolated lab environments on systems I own and operate, for education and portfolio purposes. Readable on both GitHub and Obsidian.</sub>

@@ -1,0 +1,13 @@
+# Obsidian — keep notes/assets, ignore per-machine workspace state
+.obsidian/workspace*
+.obsidian/cache
+.obsidian/*.json.bak
+
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Office temp/lock files
+~$*
+*.tmp
