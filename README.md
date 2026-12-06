@@ -29,6 +29,7 @@ A complete, methodology-driven pentest against a deliberately vulnerable Linux t
 | 04 | [Cowrie SSH Honeypot Deployment](labs/04-cowrie-honeypot-deployment.md) | 🍯 Deception | Honeypot deployment · Python venvs · service troubleshooting |
 | 05 | [⭐ Metasploitable 2 Penetration Test](labs/05-metasploitable2-pentest.md) | 🔴 Red team | Nmap · Metasploit · Wireshark · exploitation · reporting |
 | 06 | [🟣 Purple Team — SSH Brute-Force Attack & Defense](labs/06-purple-team-ssh-bruteforce.md) | 🟣 Purple team | Hydra brute-force · `journalctl` detection · fail2ban defense · attack→detect→defend loop |
+| 07 | [🔑 Password Strength Audit (John the Ripper)](labs/07-password-strength-audit.md) | 🔵 Blue team | Offline hash cracking · John the Ripper · hash formats · password auditing |
 
 ---
 
