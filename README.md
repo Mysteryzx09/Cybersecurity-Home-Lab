@@ -30,6 +30,8 @@ A complete, methodology-driven pentest against a deliberately vulnerable Linux t
 | 05 | [⭐ Metasploitable 2 Penetration Test](labs/05-metasploitable2-pentest.md) | 🔴 Red team | Nmap · Metasploit · Wireshark · exploitation · reporting |
 | 06 | [🟣 Purple Team — SSH Brute-Force Attack & Defense](labs/06-purple-team-ssh-bruteforce.md) | 🟣 Purple team | Hydra brute-force · `journalctl` detection · fail2ban defense · attack→detect→defend loop |
 | 07 | [🔑 Password Strength Audit (John the Ripper)](labs/07-password-strength-audit.md) | 🔵 Blue team | Offline hash cracking · John the Ripper · hash formats · password auditing |
+| 08 | 🚧 Mini-SOC in Splunk *(in progress)* | 🔵 SIEM | Planned — log ingestion · SPL detection · dashboards · alerting |
+| 09 | [🛰️ Network Intrusion Detection with Suricata](labs/09-suricata-network-ids.md) | 🔵 Blue team | Suricata IDS · Emerging Threats ruleset · alert triage (`jq`/`eve.json`) · custom rule authoring · MITRE ATT&CK |
 
 ---
 
@@ -37,7 +39,7 @@ A complete, methodology-driven pentest against a deliberately vulnerable Linux t
 
 **Offensive:** Nmap (host discovery, service/version detection, full-port scans) · Metasploit Framework · exploitation of known CVEs · reconnaissance methodology (PTES)
 
-**Defensive:** Log analysis (`journalctl`, sshd logs) · authentication-event investigation · intrusion detection & response · host hardening (fail2ban) · honeypot deployment (Cowrie) · MITRE ATT&CK mapping · incident-style reporting
+**Defensive:** Log analysis (`journalctl`, sshd logs) · authentication-event investigation · **network intrusion detection (Suricata IDS, Emerging Threats ruleset)** · signature-based detection & alert triage (`eve.json`/`jq`) · **detection engineering (custom rule authoring)** · host hardening (fail2ban) · honeypot deployment (Cowrie) · MITRE ATT&CK mapping · incident-style reporting
 
 **Purple team:** running the full attack → detect → defend → verify loop against a single host (see [Lab 06](labs/06-purple-team-ssh-bruteforce.md)) — demonstrating both sides of an engagement
 
