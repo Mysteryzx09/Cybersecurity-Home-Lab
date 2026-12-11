@@ -1,0 +1,62 @@
+# 📈 Lab Progress Log
+
+A running journal of how my home SOC lab evolves — what I built, what broke, and how I fixed it. In security work the **troubleshooting is the skill**, so I log the failures and root-cause analysis, not just the finished screenshots. All work was performed on systems I own, in isolated lab networks.
+
+---
+
+## 2026-12-11 — Standing up a multi-tool SOC (Security Onion + Wazuh)
+
+In a focused ~24-hour sprint I expanded the lab from a handful of VMs into a working **multi-tool Security Operations Center**: a full network-security-monitoring platform, an XDR/SIEM with a live enrolled agent, and a firewall build in progress — plus a lot of real-world troubleshooting along the way.
+
+### 🧅 Security Onion 2.4 — Network Security Monitoring / SIEM
+
+Deployed Security Onion in standalone (EVAL) mode on Oracle Linux 9 and drove the full `so-setup` wizard to completion. End state: a live analyst console with the complete NSM stack running — **Suricata** and **Zeek** sensors, **Strelka** file analysis, and the **Elastic** back end — reachable over HTTPS on the lab network.
+
+Getting there meant working through four separate, unrelated blockers:
+- **Out-of-memory crashes** during setup → right-sized the VM's resources.
+- **Soft-lockups mid-install** → root-caused to the host laptop sleeping; disabled host sleep/hibernate so long installs survive.
+- **Console password lockout** → recovered the account through the GRUB `rd.break` single-user path, then fixed the login by forcing a full **SELinux relabel** (`touch /.autorelabel`) so the shadow file's security context was correct under enforcing mode.
+- **Dashboard wouldn't come up** → the automatic SaltStack highstate had stalled, so I ran `salt-call state.highstate` by hand to finish bringing the containers online, then opened analyst access through the host-based firewall (`so-firewall includehost analyst`).
+
+### 🛡️ Wazuh 4.12 — XDR/SIEM + Agent Enrollment
+
+Imported the Wazuh OVA appliance and brought up its dashboard, then completed the headline goal: **enrolling an agent and confirming it reporting as `Active`**. An Ubuntu 24.04 endpoint now registers with the manager and continuously ships data for **log collection, File Integrity Monitoring (FIM), and CIS Security Configuration Assessment (SCA)**.
+
+The enrollment surfaced a genuinely instructive bug worth documenting:
+
+> **Symptom:** every enrollment attempt failed with `ERROR: Duplicate agent name … (from manager)`, yet the manager's agent list and API showed **zero** registered agents. The error pointed at naming; the real problem was somewhere else entirely.
+>
+> **Root cause:** the manager's disk was **100% full**. Wazuh's **Vulnerability Detector** had grown to ~20 GB (its `vd_updater` CVE-feed staging directory alone was 15 GB) on a 25 GB disk. With no space, `wazuh-authd` physically couldn't write the agent database — so registrations half-completed and left phantom records that blocked retries. A service restart then failed outright with `Couldn't create PID file: No space left on device`, which is what finally exposed the disk as the true cause.
+>
+> **Fix:** cleared the Vulnerability Detector data, **disabled the module** in `ossec.conf` so it can't refill a small-appliance disk, restarted the manager cleanly, enrolled the agent under a fresh name, and removed the leftover phantom records with `manage_agents`.
+
+Along the way I also worked hands-on with the moving parts of Wazuh enrollment — `wazuh-authd`, `remoted`, `wazuh-db`, `client.keys`, the `manage_agents` CLI, and the REST API on port 55000 — and had to force the agent package download over IPv4 because the bridged VM had no working IPv6 route.
+
+**Lesson:** the first error message is a symptom, not a diagnosis. Disk, memory, and clock are always worth checking before you trust what a service *says* is wrong.
+
+### 🔥 OPNsense — Firewall / Gateway
+
+Built the OPNsense VM and mapped out its role for a future lab: placing it inline as the gateway so it can see **all** network traffic and feed a monitoring sensor — the foundation for a "monitor my own network" NSM exercise. Installation is staged but not yet finished.
+
+### 🧰 Supporting work
+
+- Added a **Suricata network-IDS project** to my résumé (see [Lab 09](../labs/09-suricata-network-ids.md)).
+- Explored **local, uncensored LLMs** (abliterated models) from a defender's perspective — understanding how attackers use uncensored models for phishing/social-engineering, and why that makes AI-generated-threat *detection* a growing blue-team skill.
+- Hardened the lab workflow: disabled host sleep and guest auto-lock so long-running installs and investigations don't get interrupted.
+
+### 📊 Environment status at end of sprint
+
+| Component | Role | Status |
+|---|---|---|
+| Security Onion 2.4 | NSM / SIEM (Suricata, Zeek, Strelka, Elastic) | 🟢 Operational |
+| Wazuh 4.12 | XDR / SIEM manager | 🟢 Operational |
+| Wazuh agent (Ubuntu 24.04) | Monitored endpoint — logs, FIM, SCA | 🟢 Active |
+| OPNsense 26.7 | Firewall / gateway | 🟡 Built, install pending |
+| Kali / Metasploitable / honeypot VMs | Attack + target hosts (earlier labs) | 🟢 Available |
+
+### ⏭️ Next up
+
+- **Lab 10 — Full-Chain: Attack → Detect → Respond.** Launch an attack from Kali and watch it surface across **both** Security Onion and Wazuh, then investigate and respond end-to-end. This is the flagship that ties the whole SOC together.
+- **Lab 08 — Mini-SOC in Splunk** (log ingestion, SPL detections, dashboards, alerting).
+
+---
