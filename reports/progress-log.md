@@ -79,3 +79,19 @@ Instructive problems along the way:
 Documented as [Mini-Lab 01](../labs/mini-01-home-network-traffic-mitm.md) (hostnames anonymized to categories; no raw capture published) and mapped to **MITRE ATT&CK** T1557.002 (ARP cache poisoning), T1040 (network sniffing), and T1590 (victim network info). Added the defensive countermeasures too: VPN, encrypted DNS + ECH, and Dynamic ARP Inspection / `arpwatch` detection.
 
 ---
+
+## 2026-12-12 — Mini-Lab: Deploying & Configuring an OPNsense Firewall
+
+Turned the lab's "built but unfinished" OPNsense VM into a **working firewall/router** — and the finish turned out to be mostly detective work and networking fundamentals, not an install.
+
+First surprise: the OS was **already installed and booting from disk** (the live-media `installer` account was rejected while `root`/`opnsense` worked — proof I was on an installed system, not the ISO). A reinstall refused with *"No disk(s) present to configure"* because the target disk held the **running root filesystem + active swap** (`gpart destroy` → `Device busy`) — you can't wipe the disk you're booted from. So I kept the clean default install and **configured** it instead.
+
+The real bug was that WAN had no internet because the **interfaces were assigned backwards**: WAN sat on the isolated NIC (no DHCP → no lease) and LAN on the NAT NIC. I matched guest NICs to host adapters by MAC and reassigned `WAN → vtnet0` (NAT) and `LAN → vtnet1`; the WAN pulled `10.0.2.15` immediately and `ping 8.8.8.8` confirmed routing.
+
+To manage the GUI from the host I created a dedicated VirtualBox **host-only adapter** (needs a Windows UAC approval — it installs a virtual NIC), moved LAN onto it, and set **LAN = 192.168.165.2/24** with DHCP `.100–.200` via the console. With the host at `192.168.165.1` the firewall answered on `ping`, and I finished in the web GUI setup wizard: Unbound resolver, **timezone America/New_York** (so firewall/IDS/SIEM clocks agree), WAN hardening (Block RFC1918 + bogon), and a **strong new root password** off the default.
+
+Instructive snags: the login account tells you *where* you are (live vs installed); OPNsense's root shell is **`tcsh`**, so `2>/dev/null` is a syntax error; and a firewall's very first config check should always be *which physical NIC is WAN vs LAN*.
+
+Documented as [Mini-Lab 02](../labs/mini-02-opnsense-firewall-setup.md). This is the perimeter the later labs can route through — next up is placing a VM behind it and enabling inline detection (Suricata / Zenarmor).
+
+---

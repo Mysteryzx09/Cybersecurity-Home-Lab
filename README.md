@@ -38,6 +38,7 @@ A complete, methodology-driven pentest against a deliberately vulnerable Linux t
 | # | Lab | Focus | Key skills |
 |---|---|---|---|
 | M01 | [🕸️ Home Network Traffic Analysis (ARP MITM)](labs/mini-01-home-network-traffic-mitm.md) | 🟣 Purple | ARP cache poisoning · bidirectional MITM · `tcpdump`/`tshark` · DNS & TLS/SNI metadata analysis · defensive countermeasures |
+| M02 | [🧱 Deploying & Configuring an OPNsense Firewall](labs/mini-02-opnsense-firewall-setup.md) | 🔵 Blue | OPNsense firewall deployment · WAN/LAN assignment · VirtualBox networking · FreeBSD console admin · DHCP/DNS · network troubleshooting |
 
 ---
 
@@ -49,7 +50,7 @@ A complete, methodology-driven pentest against a deliberately vulnerable Linux t
 
 **Purple team:** running the full attack → detect → defend → verify loop against a single host (see [Lab 06](labs/06-purple-team-ssh-bruteforce.md)) — demonstrating both sides of an engagement
 
-**Networking:** VirtualBox networking modes (NAT / bridged / host-only) · DHCP & static addressing · `ip` / `nmcli` · packet analysis in Wireshark / `tshark` · **ARP cache poisoning & adversary-in-the-middle (`arpspoof`)** · **TLS SNI & DNS metadata analysis** · network troubleshooting
+**Networking:** VirtualBox networking modes (NAT / bridged / host-only / internal) · DHCP & static addressing · `ip` / `nmcli` · packet analysis in Wireshark / `tshark` · **ARP cache poisoning & adversary-in-the-middle (`arpspoof`)** · **TLS SNI & DNS metadata analysis** · **OPNsense firewall deployment & configuration (WAN/LAN, DHCP/DNS, FreeBSD console)** · network troubleshooting
 
 **Platforms & tooling:** Kali Linux · Ubuntu Server · Windows 11 · Oracle VirtualBox · Git · Python virtual environments · Linux administration (`systemctl`, user management)
 
