@@ -33,6 +33,12 @@ A complete, methodology-driven pentest against a deliberately vulnerable Linux t
 | 08 | 🚧 Mini-SOC in Splunk *(in progress)* | 🔵 SIEM | Planned — log ingestion · SPL detection · dashboards · alerting |
 | 09 | [🛰️ Network Intrusion Detection with Suricata](labs/09-suricata-network-ids.md) | 🔵 Blue team | Suricata IDS · Emerging Threats ruleset · alert triage (`jq`/`eve.json`) · custom rule authoring · MITRE ATT&CK |
 
+### 🧪 Mini-Labs — focused, single-session experiments
+
+| # | Lab | Focus | Key skills |
+|---|---|---|---|
+| M01 | [🕸️ Home Network Traffic Analysis (ARP MITM)](labs/mini-01-home-network-traffic-mitm.md) | 🟣 Purple | ARP cache poisoning · bidirectional MITM · `tcpdump`/`tshark` · DNS & TLS/SNI metadata analysis · defensive countermeasures |
+
 ---
 
 ## 🧰 Skills & Tools
@@ -43,7 +49,7 @@ A complete, methodology-driven pentest against a deliberately vulnerable Linux t
 
 **Purple team:** running the full attack → detect → defend → verify loop against a single host (see [Lab 06](labs/06-purple-team-ssh-bruteforce.md)) — demonstrating both sides of an engagement
 
-**Networking:** VirtualBox networking modes (NAT / bridged / host-only) · DHCP & static addressing · `ip` / `nmcli` · packet analysis in Wireshark · network troubleshooting
+**Networking:** VirtualBox networking modes (NAT / bridged / host-only) · DHCP & static addressing · `ip` / `nmcli` · packet analysis in Wireshark / `tshark` · **ARP cache poisoning & adversary-in-the-middle (`arpspoof`)** · **TLS SNI & DNS metadata analysis** · network troubleshooting
 
 **Platforms & tooling:** Kali Linux · Ubuntu Server · Windows 11 · Oracle VirtualBox · Git · Python virtual environments · Linux administration (`systemctl`, user management)
 

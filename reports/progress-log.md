@@ -60,3 +60,22 @@ Built the OPNsense VM and mapped out its role for a future lab: placing it inlin
 - **Lab 08 — Mini-SOC in Splunk** (log ingestion, SPL detections, dashboards, alerting).
 
 ---
+
+## 2026-12-11 — Mini-Lab: Home Network Traffic Analysis (ARP MITM)
+
+A quick single-session experiment to answer a concrete question: **"if someone's on my Wi-Fi, how much of my 'encrypted' browsing can they actually see?"** I put Kali in the middle of my **own phone's** traffic with ARP spoofing (on my own network, household aware), captured it, and analyzed the metadata — then flipped to the defensive side.
+
+Built the full MITM by hand with the classic `arpspoof` + `tcpdump` + `tshark` chain (bettercap wasn't installed, and the manual version is better for actually *understanding* ARP spoofing): enabled IP forwarding so the target stayed online, poisoned ARP in **both directions** (fooling the phone *and* the router), captured to a 6.3 MB pcap, and watched the phone's DNS lookups scroll by live.
+
+**The payoff — encryption hides content, not metadata.** From traffic that was almost entirely HTTPS, I still reconstructed where the device went:
+- **42 unique DNS domains** (plaintext by default) and **15 unique TLS SNI** server names.
+- **38 of 38 TLS ClientHellos leaked the destination hostname in cleartext** — Encrypted Client Hello (ECH) wasn't deployed on a single connection.
+
+Instructive problems along the way:
+- The target first appeared on a `10.x` carrier/VPN address — **a VPN alone would have defeated the entire attack**, which became the lab's headline defensive lesson.
+- `arpspoof` ignores `SIGTERM`; it only runs its ARP-restoring cleanup on `SIGINT` (`pkill -INT`) — important so the victim's ARP table heals on exit.
+- An empty SNI result briefly looked like ECH; I **verified instead of assuming** and found it was a mistyped command, not a real finding.
+
+Documented as [Mini-Lab 01](../labs/mini-01-home-network-traffic-mitm.md) (hostnames anonymized to categories; no raw capture published) and mapped to **MITRE ATT&CK** T1557.002 (ARP cache poisoning), T1040 (network sniffing), and T1590 (victim network info). Added the defensive countermeasures too: VPN, encrypted DNS + ECH, and Dynamic ARP Inspection / `arpwatch` detection.
+
+---
