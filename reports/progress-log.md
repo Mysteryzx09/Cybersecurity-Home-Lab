@@ -95,3 +95,19 @@ Instructive snags: the login account tells you *where* you are (live vs installe
 Documented as [Mini-Lab 02](../labs/mini-02-opnsense-firewall-setup.md). This is the perimeter the later labs can route through — next up is placing a VM behind it and enabling inline detection (Suricata / Zenarmor).
 
 ---
+
+## 2026-12-14 — Lab 08: Mini-SOC in Splunk
+
+Closed the gap between "I found the attack by reading logs" (Lab 06) and "the SOC found it for me." Installed **Splunk Enterprise** on the Windows host, deployed the **Universal Forwarder** on Ubuntu to ship `/var/log/auth.log` (sourcetype `linux_secure`) over TCP 9997, and opened exactly one firewall port for it, scoped to the lab subnet.
+
+Ran the Lab 06 attack twice so the SIEM would capture both outcomes: **Round 1** with fail2ban paused (10 failures, then an `Accepted password` from the attacker's IP: a confirmed compromise) and **Round 2** with fail2ban on (8 failures, then a ban). Hunted it with SPL (`rex` field extraction, `stats count by src_ip`, `timechart`), built a three-panel **SSH Attack Monitor** dashboard, and saved a scheduled alert (**SSH Brute-Force Detected**, every 5 minutes) that **fired on its own** during a third test attack.
+
+Instructive problems:
+- The first Linux link was full Splunk Enterprise, not the forwarder; the URL path (`products/universalforwarder/`) is how you tell them apart.
+- The forwarder runs as the unprivileged `splunkfwd` user and can't read `auth.log` until it's in the `adm` group; without that, it connects and silently sends nothing.
+- The alert dialog defaulted to a **weekly** schedule; I switched it to cron `*/5 * * * *` and verified the saved settings via the REST API.
+- **Detection tuning:** my first threshold (`count >= 5`) missed the test attack because fail2ban banned Kali after only 4 failures. Lowering it to `>= 3` (fail2ban's own `maxretry`) made it fire.
+
+Documented as [Lab 08](../labs/08-splunk-mini-soc.md), mapped to **MITRE ATT&CK** T1110 and T1021.004. Ran on the 60-day Enterprise trial, since the Free license has no alerting.
+
+---
