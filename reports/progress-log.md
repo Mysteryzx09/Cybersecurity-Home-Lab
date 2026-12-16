@@ -121,6 +121,6 @@ Tested how identifiable Chrome, Brave and LibreWolf are on default settings, usi
 - **LibreWolf:** blocks trackers, spoofs the timezone to UTC and noise-fills the canvas, which also changed after the restart. But it still scored **unique**, which disproved my prediction. The cause was a half-screen window size (15.7 bits) plus a small user base. Standardizing only works if you match the crowd, and that needs letterboxing.
 - No browser leaked a local IP over WebRTC.
 
-Documented as [Mini-Lab 03](../labs/mini-03-browser-fingerprinting.md) with 9 figures (public IP redacted). Next: re-test LibreWolf with letterboxing, and Brave on Aggressive.
+Documented as [Mini-Lab 03](../labs/mini-03-browser-fingerprinting.md) with 9 figures (public IP redacted). **Follow-up re-test (same evening):** with letterboxing on (one variable changed), LibreWolf's window size was rounded from 958x918 to 800x900 (15.7 → 10.45 bits) and the verdict improved from unique to **nearly unique**. Brave still scored best ("randomized"), but the gap narrowed. Next: Brave on Aggressive, and LibreWolf maximized.
 
 ---

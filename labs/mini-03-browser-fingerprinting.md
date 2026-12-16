@@ -119,10 +119,29 @@ WebRTC leaks matter most **on a VPN**. A leaking browser can reveal your real IP
 
 ---
 
+## Re-test: LibreWolf with letterboxing
+
+To test my explanation, I changed **exactly one variable**: I set `privacy.resistFingerprinting.letterboxing = true` and kept the window snapped to half the screen, as in the first run.
+
+![LibreWolf letterboxing re-test](../assets/mini-03-browser-fingerprinting/fig10-librewolf-letterboxing-retest.png)
+*Figure 10: With letterboxing on, the window size was rounded from `958x918` to **`800x900`**. That cut it from **15.7 bits (1 in 53,214)** to **10.45 bits (1 in 1,395)**, and the EFF verdict moved from **unique** to **nearly unique**. The canvas still changed after a restart (`4029D340…` → `83E01DD1…`).*
+
+| | Letterboxing OFF | Letterboxing ON |
+|---|---|---|
+| EFF verdict | Unique | **Nearly unique** |
+| Window size reported | 958x918 (15.7 bits) | 800x900 (10.45 bits) |
+| Canvas after restart | Changed | Changed |
+
+**The hypothesis was partly confirmed.** Window size was the main problem, and rounding it made the crowd for that attribute about 38x bigger. It still didn't reach "not unique," because **few people use letterboxing**, so even the rounded sizes are uncommon in EFF's dataset. That's the small-crowd limit of the standardize strategy, and it's why Tor Browser, with a huge crowd of identical users, does it best.
+
+**Updated verdict:** **Brave still wins on fingerprinting**, since "randomized" is the best result the test gives. LibreWolf with letterboxing is now close behind, and it beats Brave on **location hiding** (spoofed timezone) and **canvas protection** (fully fake image instead of noised real image).
+
+---
+
 ## Problems & Fixes
 
 ### Problem: my hypothesis about LibreWolf was wrong
-I expected LibreWolf to "blend in." It scored unique. Instead of brushing it off, I opened the detailed view and found the cause: the window-size attribute (Figure 7). That changed the takeaway. **Standardization is only as good as the crowd you're in, and one unusual setting breaks it.** Next time I'd enable letterboxing and re-test.
+I expected LibreWolf to "blend in." It scored unique. Instead of brushing it off, I opened the detailed view and found the cause: the window-size attribute (Figure 7). That changed the takeaway. **Standardization is only as good as the crowd you're in, and one unusual setting breaks it.** I then enabled letterboxing and re-tested, and the verdict improved to "nearly unique" (see [Re-test](#re-test-librewolf-with-letterboxing)).
 
 ### Problem: "unique" doesn't always mean "trackable"
 Both Brave and LibreWolf produced "100% unique" canvas signatures. At first that looks bad. The restart test is what showed the real story: those values **changed every session**. A fingerprint has to be both **unique and stable** to track someone. Measuring uniqueness without testing stability would have given the wrong conclusion.
@@ -145,7 +164,8 @@ The WebRTC page prints your public IP. I redacted it in every published figure b
 
 ## Next Steps
 
-- [ ] Re-test LibreWolf with **letterboxing enabled** and a maximized window, and see if the verdict flips.
+- [x] Re-test LibreWolf with **letterboxing enabled**: unique → nearly unique.
+- [ ] Re-test LibreWolf with letterboxing **and a maximized window**.
 - [ ] Re-test Brave with Shields set to **Aggressive** fingerprint blocking.
 - [ ] Add [amiunique.org](https://amiunique.org) as a second dataset to cross-check EFF's numbers.
 - [ ] Test **Tor Browser** as the gold standard for "standardize."
