@@ -39,6 +39,7 @@ A complete, methodology-driven pentest against a deliberately vulnerable Linux t
 |---|---|---|---|
 | M01 | [🕸️ Home Network Traffic Analysis (ARP MITM)](labs/mini-01-home-network-traffic-mitm.md) | 🟣 Purple | ARP cache poisoning · bidirectional MITM · `tcpdump`/`tshark` · DNS & TLS/SNI metadata analysis · defensive countermeasures |
 | M02 | [🧱 Deploying & Configuring an OPNsense Firewall](labs/mini-02-opnsense-firewall-setup.md) | 🔵 Blue | OPNsense firewall deployment · WAN/LAN assignment · VirtualBox networking · FreeBSD console admin · DHCP/DNS · network troubleshooting |
+| M03 | [🕵️ Browser Fingerprinting Showdown (Chrome vs Brave vs LibreWolf)](labs/mini-03-browser-fingerprinting.md) | 🔵 Blue | Fingerprinting analysis · privacy/OPSEC testing · HTTP header analysis · canvas & WebRTC leak testing · uniqueness vs stability · ATT&CK T1592.004 |
 
 ---
 

@@ -111,3 +111,16 @@ Instructive problems:
 Documented as [Lab 08](../labs/08-splunk-mini-soc.md), mapped to **MITRE ATT&CK** T1110 and T1021.004. Ran on the 60-day Enterprise trial, since the Free license has no alerting.
 
 ---
+
+## 2026-12-15 — Mini-Lab 03: Browser Fingerprinting Showdown
+
+Tested how identifiable Chrome, Brave and LibreWolf are on default settings, using EFF Cover Your Tracks and BrowserLeaks (canvas + WebRTC). The key method was a **restart test**: record the canvas signature, fully close the browser, reopen it and compare. A fingerprint has to be both unique *and* stable to track someone.
+
+- **Chrome:** no tracker blocking, unique among ~319k browsers, and the **same canvas signature after a restart**. The biggest giveaway was the `Accept-Language` header: my language list alone was 18.28 bits, unique by itself.
+- **Brave:** blocks trackers, trims the language header, and **randomizes** the fingerprint, so the canvas signature changed after the restart.
+- **LibreWolf:** blocks trackers, spoofs the timezone to UTC and noise-fills the canvas, which also changed after the restart. But it still scored **unique**, which disproved my prediction. The cause was a half-screen window size (15.7 bits) plus a small user base. Standardizing only works if you match the crowd, and that needs letterboxing.
+- No browser leaked a local IP over WebRTC.
+
+Documented as [Mini-Lab 03](../labs/mini-03-browser-fingerprinting.md) with 9 figures (public IP redacted). Next: re-test LibreWolf with letterboxing, and Brave on Aggressive.
+
+---
