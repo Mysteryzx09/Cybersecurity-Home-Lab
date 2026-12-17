@@ -4,6 +4,23 @@ A running journal of how my home SOC lab evolves — what I built, what broke, a
 
 ---
 
+## 2026-12-17 — Lab 10: Full-Chain Attack → Detect → Respond (the flagship)
+
+Ran the whole SOC as one system for the first time: a single SSH brute-force from Kali against the Ubuntu host, hunted across **Splunk, Security Onion, and Wazuh**, then an automated fail2ban response — verified by re-attacking.
+
+**The headline wasn't "everything caught it" — it was finding out what *didn't*, and why:**
+- ✅ **Splunk** attributed all 9 failed logins to `192.168.12.106` and the **Lab 08 alert fired automatically** (High) on this fresh attack — detection engineering paying off end-to-end.
+- ❌ **Security Onion saw zero packets.** Alerts was empty; a hunt for the attacker IP across all datasets returned 0; `* | groupby event.module` showed **604 events, all `elastic_agent`** (the box monitoring itself). Root cause: its monitor NIC is on an isolated internal network (`opn-lan`) off the path of the bridged-LAN attack — a **sensor-placement blind spot**, exactly the caveat I called out in Lab 09, now proven.
+- ⚠️ **Wazuh** was unavailable — dashboard up but **indexer (9200) down** after the cold boot (the known small-disk OVA failure mode), so logins were rejected as "incorrect." Tracked as a follow-up.
+
+**Response verified:** brought fail2ban back, re-ran the identical attack, and the `sshd` jail banned `192.168.12.106` after **4 tries** — the brute-force cut off long before the real password (position 10).
+
+**Troubleshooting along the way:** Kali's GUI froze mid-lab (OS stayed pingable; confirmed from the defender side that the frozen re-attack never landed, then hard-reset); the Kali VM reverts disk on reset so the wordlist had to be rebuilt. Documented as [Lab 10](../labs/10-full-chain-attack-detect-respond.md) with 5 figures.
+
+**Next:** fix Security Onion's sensor placement and restore Wazuh's indexer, then re-run so all three sensors confirm the same attack and build one correlated timeline.
+
+---
+
 ## 2026-12-11 — Standing up a multi-tool SOC (Security Onion + Wazuh)
 
 In a focused ~24-hour sprint I expanded the lab from a handful of VMs into a working **multi-tool Security Operations Center**: a full network-security-monitoring platform, an XDR/SIEM with a live enrolled agent, and a firewall build in progress — plus a lot of real-world troubleshooting along the way.

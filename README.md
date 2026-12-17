@@ -32,6 +32,7 @@ A complete, methodology-driven pentest against a deliberately vulnerable Linux t
 | 07 | [🔑 Password Strength Audit (John the Ripper)](labs/07-password-strength-audit.md) | 🔵 Blue team | Offline hash cracking · John the Ripper · hash formats · password auditing |
 | 08 | [📊 Mini-SOC in Splunk — SIEM Detection, Dashboard & Alerting](labs/08-splunk-mini-soc.md) | 🔵 SIEM | Splunk Universal Forwarder · SPL threat hunting (`rex`/`stats`/`timechart`) · dashboards · scheduled alerting & detection tuning · MITRE ATT&CK |
 | 09 | [🛰️ Network Intrusion Detection with Suricata](labs/09-suricata-network-ids.md) | 🔵 Blue team | Suricata IDS · Emerging Threats ruleset · alert triage (`jq`/`eve.json`) · custom rule authoring · MITRE ATT&CK |
+| 10 | [🎯 Full-Chain — Attack → Detect → Respond](labs/10-full-chain-attack-detect-respond.md) | 🟣 Purple team | Multi-SIEM detection (Splunk · Security Onion · Wazuh) · **sensor-placement & detection-coverage analysis** · host-log vs network detection · fail2ban response & verification · MITRE ATT&CK |
 
 ### 🧪 Mini-Labs — focused, single-session experiments
 
