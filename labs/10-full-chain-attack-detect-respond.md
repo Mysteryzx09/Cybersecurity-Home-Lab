@@ -98,16 +98,29 @@ Then I checked whether the sensor was ingesting anything at all:
 
 **Why it was blind:** Security Onion sniffs on a **monitor interface attached to an isolated VirtualBox internal network** (`opn-lan`) with no other hosts on it. The attack traffic flowed over the **bridged `192.168.12.0/24` LAN**, which never reaches that interface. A passive network sensor only sees what crosses the segment it taps — and this one was tapping an empty wire. (This is exactly the caveat I flagged back in [Lab 09](09-suricata-network-ids.md): *"on a switched/host-only network a sensor only sees its own traffic."* Here I proved it the hard way.)
 
-### ⚠️ Wazuh — unavailable during the run
+### ✅ Wazuh — caught it, and flagged the actual compromise
 
-The Wazuh dashboard answered on 443 but rejected every login, because its **indexer (port 9200) had not come up** after the cold boot — a known failure mode on this small-disk OVA (the vulnerability-detector filling the 25 GB disk). A dashboard that can't reach its indexer reports valid credentials as "incorrect." Its agent on the Ubuntu host *would* have recorded the auth failures, but with the indexer down there was nothing to query. **Fixing Wazuh is tracked as a follow-up** (restore disk space, restart `wazuh-indexer`, re-verify agent ingestion).
+Wazuh was unreachable at first: after a cold boot its OS had **kernel soft-locked** and its **indexer (port 9200) never started**, so the dashboard reported valid credentials as "incorrect." A clean power-cycle recovered it (`df` showed the disk only **22%** full — the lockup, not disk space, was the problem), the indexer came back **green**, and I queried the agent's data straight from the indexer API. The Ubuntu agent had been capturing the attack the whole time — **23 alerts from `192.168.12.106`**, including three high-severity correlations:
+
+| Rule | Level | Description |
+|---|---|---|
+| **5763** | 10 | sshd: brute force trying to get access to the system |
+| **2502** | 10 | User missed the password more than one time |
+| **40112** | **12** | **Multiple authentication failures followed by a success** |
+
+Rule **40112** is the standout: Wazuh didn't just count failures, it **correlated the brute-force with the successful login** and flagged a likely **compromise** — a more advanced detection than a raw failed-login count. Pulling this from the indexer API (instead of fighting the dashboard UI) is also how an analyst actually works the data:
+
+```bash
+curl -sk -u <user>:<pass> \
+  "https://localhost:9200/wazuh-alerts-*/_search?q=data.srcip:192.168.12.106%20AND%20rule.level:>=10"
+```
 
 ### Detection scorecard
 
 | Sensor | Saw the attack? | Why |
 |---|---|---|
 | **Splunk** (host logs) | ✅ Yes — full attribution + auto-alert | Reads the target's own `auth.log`; placement-independent |
-| **Wazuh** (host agent) | ⚠️ Would have, but indexer was down | Infra failure on the OVA, not a detection gap |
+| **Wazuh** (host agent) | ✅ Yes — incl. a level-12 "failures followed by a success" **compromise** alert | Reads the endpoint's auth events; placement-independent (recovered from an infra outage first) |
 | **Security Onion** (network) | ❌ No — zero packets | Monitor NIC on an isolated segment, off the traffic path |
 
 > **The lesson:** detection coverage is about **sensor placement and health**, not just having the tools. Two host-based sensors could see an attack a network sensor was blind to — because the network sensor wasn't on the path. Finding your own blind spots *before* an adversary does is the entire job.
@@ -135,13 +148,15 @@ Same attack, two outcomes — the whole purple-team loop in one table:
 | **Attack** | OFF | 9 + success | full brute-force, password cracked |
 | **Re-attack** | ON | 4, then banned | **attacker locked out**, password never reached |
 
+**Wazuh corroborates the response.** The re-attack's failures from `192.168.12.106` show up in the agent's data, but this time with **no rule 5763 and no rule 40112** — no brute-force escalation, no successful login. fail2ban cut the attack off before it could reach either threshold. The before/after of the control is visible inside the SIEM itself: undefended run → compromise alert; defended run → dead on arrival.
+
 ---
 
 ## Problems & fixes (the real troubleshooting)
 
 **1. Security Onion saw nothing.** Diagnosed above — monitor interface on an isolated internal network, off the path of the bridged-LAN attack. *Fix (next step): re-home the sensor so attack traffic traverses it — put the monitored hosts on an internal network with the SO monitor NIC in promiscuous mode, or run SO inline. Documented, not yet implemented.*
 
-**2. Wazuh indexer down after cold boot.** Dashboard up, indexer (9200) down → "incorrect password" for correct creds. Root cause matches the earlier disk-full failure mode on the OVA. *Fix (next step): clear disk, restart `wazuh-indexer`, confirm agent ingestion.*
+**2. Wazuh unreachable after cold boot.** Dashboard up, indexer (9200) down → "incorrect password" for correct creds. The real root cause was a **kernel soft-lockup** (a watchdog call-trace on the VM console), *not* the disk — `df` showed only 22% used, which killed the old disk-full theory. *Fix (done): clean power-cycle → indexer came back `green` (all shards active) → confirmed via the indexer API that the agent had detected the attack all along. Resolved during the lab.*
 
 **3. Kali GUI froze mid-lab.** The recurring GuestAdditions/VRAM idle-freeze. The OS stayed alive (still answered ping), so I confirmed from the **defender** side (fail2ban showed `Total failed: 0`) that the frozen re-attack never reached the target, then hard-reset Kali to a clean login. *Lesson: when the attacker box dies, the defender's logs are the source of truth for what actually happened.*
 
@@ -152,7 +167,7 @@ Same attack, two outcomes — the whole purple-team loop in one table:
 ## What I Learned
 
 - **Having the tool ≠ having the coverage.** Security Onion was healthy and running, yet 100% blind to this attack because of where its sensor sat. Coverage is a property of **placement and health**, verified by testing — not of the logo on the dashboard.
-- **Host-based and network-based detection fail differently.** The host-log sensor (Splunk) didn't care about network topology and caught everything. The network sensor's value depends entirely on being on the traffic path. A real SOC needs both, placed deliberately.
+- **Host-based and network-based detection fail differently.** Both host-based sensors — Splunk reading `auth.log` and Wazuh's agent — caught the attack regardless of network topology, and Wazuh even correlated it into a **compromise** alert. The network sensor's value depended entirely on being on the traffic path, and it wasn't. A real SOC needs both, placed deliberately.
 - **Detection engineering compounds.** The alert I built in Lab 08 fired on a brand-new attack with zero extra work — proof that good detections keep paying off.
 - **Verify the response, don't assume it.** Re-running the attack and watching fail2ban ban the source at 4 tries is the difference between "I installed fail2ban" and "I proved fail2ban stops this attack."
 - **The defender's logs are ground truth.** When the attacker VM froze, fail2ban's counters told me definitively whether the attack had landed.
@@ -162,7 +177,7 @@ Same attack, two outcomes — the whole purple-team loop in one table:
 ## Next Steps
 
 - **Fix Security Onion's visibility:** re-home the monitor interface onto the attack path (internal network + promiscuous mode, or inline/SPAN), re-run the attack, and capture a live Suricata SSH-brute-force detection to sit alongside the Splunk one.
-- **Restore Wazuh:** clear the OVA disk, restart the indexer, confirm the Ubuntu agent's auth events, and add Wazuh as the third confirming detection.
+- ~~**Restore Wazuh**~~ ✅ **Done** — recovered the indexer (clean reboot, not a disk fix) and confirmed the Ubuntu agent had detected the attack, including the level-12 compromise correlation. Wazuh now stands as the **second confirming detection** alongside Splunk.
 - **Correlate across tools:** once all three see the attack, build one timeline that lines up the host-log, host-agent, and network views of the same event.
 - **Escalate the response:** compare fail2ban with an OPNsense/firewall block ([Mini-Lab 02](mini-02-opnsense-firewall-setup.md)) to move the control from the host to the perimeter.
 
